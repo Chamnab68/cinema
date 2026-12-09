@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:with="featured=${!#lists.isEmpty(nowShowing) ? nowShowing[0] : null}">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container">
+  <!-- Featured Hero Showcase -->
+  <section class="cg-hero" th:if="${featured != null}">
+    <div class="cg-hero-main"
+         th:style="${featured.posterUrl != null and !#strings.isEmpty(featured.posterUrl)} ? 'background-image:linear-gradient(90deg, rgba(12,12,15,0.95) 0%, rgba(12,12,15,0.72) 55%, rgba(12,12,15,0.25) 100%), url(' + ${featured.posterUrl} + ')' : 'background:#17171c;'">
+      <div class="cg-hero-content">
+        <div class="cg-hero-stars"
+             th:if="${ratings[featured.id] != null and ratings[featured.id].count > 0}">
+          <svg th:replace="~{fragments/icons :: icon('star')}"></svg>
+          <b th:text="${#numbers.formatDecimal(ratings[featured.id].average, 1, 1)}">4.8</b>
+          <span th:text="'· ' + ${ratings[featured.id].count} + ' ratings'">· 10 ratings</span>
+        </div>
+        <h1 class="cg-hero-title" th:text="${featured.title}">Featured Movie</h1>
+        <p class="cg-hero-meta">
+          <span th:if="${featured.genre != null}" th:text="${featured.genre}">Genre</span>
+          <span th:if="${featured.durationText != null}" th:text="' · ' + ${featured.durationText}"> · 2h 06m</span>
+        </p>
+        <p class="cg-hero-desc" th:text="${featured.overview}">Movie overview goes here.</p>
+        <div class="cg-hero-btns">
+          <a th:if="${featured.trailerUrl != null and !#strings.isEmpty(featured.trailerUrl)}"
+             class="cg-btn-dark"
+             th:href="${featured.trailerUrl}"
+             target="_blank">
+            <svg th:replace="~{fragments/icons :: icon('play')}"></svg>
+            <span>Watch Trailer</span>
+          </a>
+          <a class="cg-btn-gold" th:href="@{/movies/{id}(id=${featured.id})}">
+            <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+            <span>Book Tickets</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <aside class="cg-hero-side">
+      <a class="cg-side-thumb"
+         th:each="m, iterStat : ${nowShowing}"
+         th:if="${iterStat.index < 3}"
+         th:href="@{/movies/{id}(id=${m.id})}"
+         th:style="${m.posterUrl != null and !#strings.isEmpty(m.posterUrl)} ? 'background-image:linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.85) 100%), url(' + ${m.posterUrl} + ')' : 'background:#1d1d24;'">
+        <span th:text="${m.title}">Title</span>
+      </a>
+    </aside>
+  </section>
+
+  <!-- Now Showing -->
+  <section class="cg-section">
+    <div class="cg-section-head">
+      <h2 class="cg-section-title">Now Showing</h2>
+      <a class="cg-view-all" th:href="@{/movies}">View all</a>
+    </div>
+    <div class="cg-grid">
+      <th:block th:each="m : ${nowShowing}">
+        <div th:replace="~{fragments/layout :: movieCard(${m})}"></div>
+      </th:block>
+    </div>
+    <p class="cg-empty" th:if="${#lists.isEmpty(nowShowing)}">No movies currently showing.</p>
+  </section>
+
+  <!-- Coming Soon -->
+  <section class="cg-section">
+    <div class="cg-section-head">
+      <h2 class="cg-section-title">Coming Soon</h2>
+      <a class="cg-view-all" th:href="@{/movies}">View all</a>
+    </div>
+    <div class="cg-grid">
+      <th:block th:each="m : ${comingSoon}">
+        <div th:replace="~{fragments/layout :: movieCard(${m})}"></div>
+      </th:block>
+    </div>
+    <p class="cg-empty" th:if="${#lists.isEmpty(comingSoon)}">No upcoming movies yet.</p>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

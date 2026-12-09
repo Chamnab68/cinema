@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('dashboard')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader('Dashboard', null)}"></div>
+    <p class="admin-welcome">Here's an overview of your cinema operations.</p>
+
+    <div class="stats">
+      <div class="card stat"><span class="stat-ic stat-purple"><svg th:replace="~{fragments/icons :: icon('revenue')}"></svg></span><div><div class="n" th:text="'$' + ${revenue}"></div><div class="l">Revenue (paid)</div></div></div>
+      <div class="card stat"><span class="stat-ic stat-blue"><svg th:replace="~{fragments/icons :: icon('ticket')}"></svg></span><div><div class="n" th:text="${bookingCount}"></div><div class="l">Bookings</div></div></div>
+      <div class="card stat"><span class="stat-ic stat-orange"><svg th:replace="~{fragments/icons :: icon('film')}"></svg></span><div><div class="n" th:text="${movieCount}"></div><div class="l">Movies</div></div></div>
+      <div class="card stat"><span class="stat-ic stat-green"><svg th:replace="~{fragments/icons :: icon('building')}"></svg></span><div><div class="n" th:text="${cinemaCount}"></div><div class="l">Cinemas</div></div></div>
+      <div class="card stat"><span class="stat-ic stat-pink"><svg th:replace="~{fragments/icons :: icon('clock')}"></svg></span><div><div class="n" th:text="${showtimeCount}"></div><div class="l">Showtimes</div></div></div>
+      <div class="card stat"><span class="stat-ic stat-teal"><svg th:replace="~{fragments/icons :: icon('users')}"></svg></span><div><div class="n" th:text="${userCount}"></div><div class="l">Users</div></div></div>
+    </div>
+
+    <section class="admin-seat-overview">
+      <div class="admin-section-heading">
+        <div>
+          <h2>Seat bookings</h2>
+          <p>Check reserved seats for each showtime by date and cinema branch.</p>
+        </div>
+      </div>
+      <form class="admin-seat-filters" th:action="@{/admin}" method="get">
+        <label>
+          <span>Date</span>
+          <input type="date" name="date" th:value="${selectedDate}">
+        </label>
+        <label>
+          <span>Cinema branch</span>
+          <select name="cinemaId">
+            <option value="">All branches</option>
+            <option th:each="cinema : ${cinemas}" th:value="${cinema.id}"
+                    th:selected="${selectedCinemaId != null and selectedCinemaId == cinema.id}"
+                    th:text="${cinema.name}">Cinema branch</option>
+          </select>
+        </label>
+        <label class="admin-movie-search">
+          <span>Search movie</span>
+          <input type="search" name="movieQuery" th:value="${movieQuery}" placeholder="Enter movie title">
+        </label>
+        <button class="btn" type="submit">Search bookings</button>
+      </form>
+
+      <p class="admin-seat-empty" th:if="${#lists.isEmpty(seatOverviews)}">
+        No booked showtimes found for these filters.
+      </p>
+      <div class="admin-showtime-list" th:if="${!#lists.isEmpty(seatOverviews)}">
+        <details class="admin-showtime-card" th:each="overview : ${seatOverviews}">
+          <summary class="admin-showtime-summary">
+            <span class="admin-showtime-time"
+                  th:text="${#temporals.format(overview.showtime.startTime, 'hh:mm a')}">07:30 PM</span>
+            <span class="admin-showtime-info">
+              <strong th:text="${overview.showtime.movie.title}">Movie title</strong>
+              <small>
+                <span th:text="${overview.showtime.cinema.name}">Cinema branch</span>
+                <span> · </span>
+                <span th:text="${overview.showtime.screen}">Screen 1</span>
+              </small>
+            </span>
+            <span class="admin-showtime-count">
+              <b th:text="${overview.bookedSeatCount}">0</b>
+              <small>seats reserved</small>
+            </span>
+            <span class="admin-showtime-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="admin-showtime-content">
+            <div class="admin-screen">SCREEN</div>
+            <div class="admin-seat-map" role="group" th:aria-label="'Seat map for ' + ${overview.showtime.movie.title}">
+              <div class="admin-seat-row" th:each="row : ${seatRows}">
+                <span class="admin-seat-row-label" th:text="${row}">A</span>
+                <div class="admin-seat-cells">
+                  <th:block th:each="column : ${seatColumns}"
+                            th:with="seatCode=${row + column}, isBooked=${#sets.contains(overview.bookedSeats, seatCode)}">
+                    <span class="admin-seat-cell"
+                          th:classappend="${isBooked} ? ' is-booked' : ' is-available'"
+                          th:title="${seatCode + (isBooked ? ' · Reserved' : ' · Available')}"
+                          th:aria-label="${seatCode + (isBooked ? ' reserved' : ' available')}"
+                          th:text="${column}">1</span>
+                  </th:block>
+                </div>
+                <span class="admin-seat-row-label" th:text="${row}">A</span>
+              </div>
+            </div>
+            <div class="admin-seat-legend">
+              <span><i class="is-available"></i>Available</span>
+              <span><i class="is-booked"></i>Reserved</span>
+            </div>
+            <p class="admin-booked-seat-list">
+              <strong>Reserved seats:</strong>
+              <span th:if="${overview.bookedSeatCount == 0}">None</span>
+              <span class="admin-booked-seat-tags" th:if="${overview.bookedSeatCount > 0}">
+                <span class="admin-booked-seat-tag" th:each="seat : ${overview.bookedSeatLabels}" th:text="${seat}">A1</span>
+              </span>
+            </p>
+          </div>
+        </details>
+      </div>
+      <p class="admin-seat-note">Only movies with reserved seats are shown. Reserved includes paid bookings and active 5-minute pending holds; cancelled or expired holds are excluded.</p>
+    </section>
+
+    <div class="two">
+      <div class="card">
+        <div class="admin-card-heading"><h3>Bookings by status</h3><span>All bookings</span></div>
+        <div class="status-metric">
+          <div class="status-label"><span>Paid</span><b th:text="${paid}"></b></div>
+          <div class="hbar"><span class="hbar-paid" th:style="'--bar-width:' + (${bookingCount} == 0 ? 0 : ${paid} * 100 / ${bookingCount}) + '%'"></span></div>
+        </div>
+        <div class="status-metric">
+          <div class="status-label"><span>Pending</span><b th:text="${pending}"></b></div>
+          <div class="hbar"><span class="hbar-pending" th:style="'--bar-width:' + (${bookingCount} == 0 ? 0 : ${pending} * 100 / ${bookingCount}) + '%'"></span></div>
+        </div>
+        <div class="status-metric">
+          <div class="status-label"><span>Cancelled</span><b th:text="${cancelled}"></b></div>
+          <div class="hbar"><span class="hbar-cancelled" th:style="'--bar-width:' + (${bookingCount} == 0 ? 0 : ${cancelled} * 100 / ${bookingCount}) + '%'"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="admin-card-heading"><h3>Top movies</h3><span>Paid bookings</span></div>
+        <p th:if="${#lists.isEmpty(topMovies)}" class="admin-empty">No paid bookings yet.</p>
+        <div class="top-movie-row" th:each="t, iter : ${topMovies}">
+          <span class="top-movie-rank" th:text="${iter.count}">1</span>
+          <span class="top-movie-name" th:text="${t[0]}"></span>
+          <b class="top-movie-count" th:text="${t[1]}"></b>
+        </div>
+      </div>
+    </div>
+
+    <div class="card admin-recent-card">
+      <div class="admin-card-heading"><h3>Recent bookings</h3><a th:href="@{/admin/bookings}">View all</a></div>
+      <div class="admin-table-scroll">
+        <table>
+          <thead><tr><th>Code</th><th>User</th><th>Movie</th><th>Seats</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody><tr th:each="b : ${recent}">
+            <td class="booking-code" th:text="${b.code}"></td><td th:text="${b.user.email}"></td>
+            <td th:text="${b.showtime.movie.title}"></td><td th:text="${b.seats}"></td>
+            <td class="booking-total" th:text="'$' + ${b.total}"></td>
+            <td><span th:replace="~{fragments/layout :: statusBadge(${b.status})}"></span></td>
+          </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

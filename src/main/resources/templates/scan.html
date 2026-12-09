@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Scan to pay')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-scan-page">
+  <div class="cg-scan-head">
+    <h1 class="cg-section-title" style="font-size:26px;">Scan to pay</h1>
+    <p class="cg-scan-step">Step 2 of 2: Complete your payment</p>
+  </div>
+
+  <div class="cg-scan-card">
+    <div class="cg-khqr-header">
+      <span class="cg-badge">KHQR</span>
+      <div class="cg-merchant-name">CINEMAGO CO., LTD</div>
+    </div>
+
+    <div class="cg-scan-qr-wrap">
+      <img class="cg-qr-img" th:src="${qr}" width="240" height="240" alt="KHQR code">
+    </div>
+
+    <div class="cg-scan-amount-box">
+      <small>Amount to pay</small>
+      <div class="cg-scan-usd" th:text="'$' + ${#numbers.formatDecimal(booking.total, 1, 2)}">$13.99</div>
+      <div class="cg-scan-khr" th:if="${khr != null}" th:text="'≈ ' + ${#numbers.formatInteger(khr, 1, 'COMMA')} + ' KHR'">≈ 55,960 KHR</div>
+    </div>
+
+    <div class="cg-scan-meta"
+         th:text="${booking.showtime.movie.title} + ' · ' + ${booking.seats}">
+      Mission: Impossible · Seats D8
+    </div>
+
+    <div class="cg-scan-timer">
+      <svg th:replace="~{fragments/icons :: icon('clock')}"></svg>
+      <span>Pay within <b id="scanTimer" data-seconds="294">04:54</b></span>
+    </div>
+
+    <p class="cg-scan-instruction">
+      Open your <b th:text="${booking.paymentMethod != null ? booking.paymentMethod : 'ABA'}">ABA</b> bank app, scan the QR code and confirm the payment. Then tap Confirm below.
+    </p>
+
+    <div class="cg-scan-actions">
+      <form th:action="@{/booking/{id}/confirm(id=${booking.id})}" method="post" style="margin:0;">
+        <button type="submit" class="cg-btn-gold cg-btn-full">
+          <svg th:replace="~{fragments/icons :: icon('check')}"></svg>
+          <span>Confirm</span>
+        </button>
+      </form>
+
+      <form th:action="@{/booking/{id}/cancel(id=${booking.id})}" method="post" style="margin:0;">
+        <button type="submit" class="cg-btn-cancel">Cancel payment</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+  (function () {
+    const el = document.getElementById('scanTimer');
+    if (!el) return;
+    let remaining = parseInt(el.getAttribute('data-seconds'), 10) || 294;
+
+    function tick() {
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      el.textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      if (remaining > 0) {
+        remaining--;
+      }
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+
+</body>
+</html>

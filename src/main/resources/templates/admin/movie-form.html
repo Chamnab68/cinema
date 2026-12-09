@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Movie')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('movies')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader(${movie.id == null ? 'New movie' : 'Edit movie'}, null)}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form class="card" th:action="@{/admin/movies/save}" th:object="${movie}" method="post" enctype="multipart/form-data">
+      <input type="hidden" th:field="*{id}">
+      <input type="hidden" th:field="*{posterUrl}">
+      <label>Title</label><input th:field="*{title}" required>
+      <div class="row">
+        <div><label>Genre</label><input th:field="*{genre}"></div>
+        <div><label>Duration (minutes)</label><input type="number" th:field="*{durationMinutes}"></div>
+        <div><label>Age rating</label><input th:field="*{ageRating}" placeholder="17+"></div>
+        <div><label>Director</label><input th:field="*{director}"></div>
+        <div><label>Status</label>
+          <select th:field="*{status}"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option></select></div>
+      </div>
+      <label for="posterImage">Poster image</label>
+      <div class="poster-upload">
+        <img class="poster-upload-preview" th:if="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)}"
+             th:src="${movie.posterUrl}" alt="Current movie poster">
+        <div class="poster-upload-control">
+          <input id="posterImage" type="file" name="posterImage" accept="image/jpeg,image/png,image/gif">
+          <small>Choose a JPG, PNG, or GIF image (maximum 5 MB). Leave empty to keep the current poster.</small>
+        </div>
+      </div>
+      <label>Trailer URL</label><input th:field="*{trailerUrl}" placeholder="https://youtube.com/...">
+      <label>Cast (comma separated)</label><input th:field="*{castList}">
+      <label>Overview</label><textarea rows="4" th:field="*{overview}"></textarea>
+      <div class="admin-form-actions">
+        <button class="btn" type="submit" name="scheduleAfterSave" value="false">Save</button>
+        <button class="btn light" type="submit" name="scheduleAfterSave" value="true">Save &amp; add showtime</button>
+        <a class="btn light" th:href="@{/admin/movies}">Cancel</a>
+        <a class="btn light" th:if="${movie.id != null}"
+           th:href="@{/admin/showtimes(movieId=${movie.id})}">Manage showtimes</a>
+      </div>
+    </form>
+  </main>
+</div>
+</body>
+</html>

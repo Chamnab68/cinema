@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Admin FRAGMENTS: sidebar + page header -->
+<aside th:fragment="sidebar(active)" class="sidebar">
+  <a class="brand" th:href="@{/admin}"><span class="brand-mark"><svg th:replace="~{fragments/icons :: icon('film')}"></svg></span>CinemaGo<small>Admin</small></a>
+  <nav>
+    <a th:href="@{/admin}" th:classappend="${active=='dashboard'} ? 'active'"><svg th:replace="~{fragments/icons :: icon('dashboard')}"></svg>Dashboard</a>
+    <a th:href="@{/admin/movies}" th:classappend="${active=='movies'} ? 'active'"><svg th:replace="~{fragments/icons :: icon('film')}"></svg>Movies</a>
+    <a th:href="@{/admin/cinemas}" th:classappend="${active=='cinemas'} ? 'active'"><svg th:replace="~{fragments/icons :: icon('building')}"></svg>Cinemas</a>
+    <a th:href="@{/admin/showtimes}" th:classappend="${active=='showtimes'} ? 'active'"><svg th:replace="~{fragments/icons :: icon('clock')}"></svg>Showtimes</a>
+    <a th:href="@{/admin/bookings}" th:classappend="${active=='bookings'} ? 'active'"><svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>Bookings</a>
+    <a th:href="@{/admin/users}" th:classappend="${active=='users'} ? 'active'"><svg th:replace="~{fragments/icons :: icon('users')}"></svg>Users</a>
+  </nav>
+  <div class="side-foot">
+    <a th:href="@{/}"><svg th:replace="~{fragments/icons :: icon('globe')}"></svg>View website</a>
+  </div>
+</aside>
+
+<div th:fragment="pageHeader(title, newUrl)" class="admin-top">
+  <h1 th:text="${title}">Title</h1>
+  <div class="admin-top-actions">
+    <a th:if="${newUrl != null}" class="btn" th:href="${newUrl}"><svg th:replace="~{fragments/icons :: icon('plus')}"></svg>Add new</a>
+    <details class="admin-account">
+      <summary aria-label="Open account menu" title="Account menu">
+        <svg th:replace="~{fragments/icons :: icon('user')}"></svg>
+      </summary>
+      <div class="admin-account-menu">
+        <a th:href="@{/}"><svg th:replace="~{fragments/icons :: icon('globe')}"></svg><span>View website</span></a>
+        <form th:action="@{/logout}" method="post">
+          <button type="submit"><svg th:replace="~{fragments/icons :: icon('logout')}"></svg><span>Sign out</span></button>
+        </form>
+      </div>
+    </details>
+  </div>
+</div>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Cinemas')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('cinemas')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader('Cinemas', '/admin/cinemas/new')}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card"><table>
+      <tr><th>Name</th><th>Address</th><th>City</th><th></th></tr>
+      <tr th:each="c : ${cinemas}">
+        <td th:text="${c.name}"></td><td th:text="${c.address}"></td><td th:text="${c.city}"></td>
+        <td>
+          <div class="admin-actions">
+          <a class="btn light small" th:href="@{/admin/cinemas/{id}/edit(id=${c.id})}">Edit</a>
+          <form th:action="@{/admin/cinemas/{id}/delete(id=${c.id})}" method="post" onsubmit="return confirm('Delete this cinema?')">
+            <button class="btn danger small">Delete</button></form>
+          </div>
+        </td>
+      </tr>
+    </table></div>
+  </main>
+</div>
+</body>
+</html>

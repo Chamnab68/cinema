@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Movies')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-section" style="margin-top:24px;">
+  <div class="cg-movies-toolbar">
+    <h1 class="cg-section-title" style="font-size:24px;">All Movies</h1>
+    <form class="cg-page-search" th:action="@{/movies}" method="get">
+      <input type="text" name="q" th:value="${q}" placeholder="Search movie...">
+      <button type="submit" class="cg-btn-gold">
+        <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
+        <span>Search</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="cg-grid">
+    <th:block th:each="m : ${movies}">
+      <div th:replace="~{fragments/layout :: movieCard(${m})}"></div>
+    </th:block>
+  </div>
+
+  <p class="cg-empty" th:if="${#lists.isEmpty(movies)}">No movies found.</p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

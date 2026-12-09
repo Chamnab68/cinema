@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Bookings')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('bookings')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader('Bookings', null)}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card"><table>
+      <tr><th>Code</th><th>User</th><th>Movie</th><th>Showtime</th><th>Seats</th><th>Total</th><th>Method</th><th>Status</th><th></th></tr>
+      <tr th:each="b : ${bookings}">
+        <td th:text="${b.code}"></td><td th:text="${b.user.email}"></td>
+        <td th:text="${b.showtime.movie.title}"></td>
+        <td th:text="${#temporals.format(b.showtime.startTime,'dd MMM HH:mm')}"></td>
+        <td th:text="${b.seats}"></td><td th:text="'$' + ${b.total}"></td><td th:text="${b.paymentMethod}"></td>
+        <td><span th:replace="~{fragments/layout :: statusBadge(${b.status})}"></span></td>
+        <td>
+          <form class="admin-inline-form" th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post">
+            <select name="status" style="padding:4px 10px">
+              <option value="PENDING" th:selected="${b.status.name()=='PENDING'}">PENDING</option>
+              <option value="PAID" th:selected="${b.status.name()=='PAID'}">PAID</option>
+              <option value="CANCELLED" th:selected="${b.status.name()=='CANCELLED'}">CANCELLED</option>
+            </select><button class="btn small">Set</button>
+          </form>
+        </td>
+      </tr>
+    </table></div>
+  </main>
+</div>
+</body>
+</html>

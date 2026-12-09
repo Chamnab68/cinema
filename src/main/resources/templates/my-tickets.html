@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My tickets')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-section" style="margin-top:24px;">
+  <h1 class="cg-section-title" style="font-size:26px;margin-bottom:20px;">My tickets</h1>
+
+  <p class="cg-empty" th:if="${#lists.isEmpty(bookings)}">You have no bookings yet.</p>
+
+  <div class="cg-ticket-list">
+    <div class="cg-ticket-card" th:each="b : ${bookings}">
+      <div class="cg-ticket-row">
+        <div>
+          <div class="cg-ticket-head">
+            <h2 class="cg-ticket-movie" th:text="${b.showtime.movie.title}">Movie Title</h2>
+            <span th:replace="~{fragments/layout :: statusBadge(${b.status})}"></span>
+          </div>
+          <p class="cg-ticket-meta"
+             th:text="${b.showtime.cinema.name} + ' · ' + ${#temporals.format(b.showtime.startTime,'EEE dd MMM, hh:mm a')} + ' · Seats ' + ${b.seats}">
+            Cinema · Date · Seats
+          </p>
+        </div>
+
+        <div class="cg-ticket-actions">
+          <a class="cg-btn-gold"
+             th:if="${b.status.name() == 'PAID'}"
+             th:href="@{/booking/{id}/ticket(id=${b.id})}">
+            <svg th:replace="~{fragments/icons :: icon('qr')}"></svg>
+            <span>View ticket</span>
+          </a>
+          <a class="cg-btn-gold"
+             th:if="${b.status.name() == 'PENDING'}"
+             th:href="@{/booking/{id}/payment(id=${b.id})}">
+            <svg th:replace="~{fragments/icons :: icon('card')}"></svg>
+            <span>Pay</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

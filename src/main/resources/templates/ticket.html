@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your ticket')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-ticket-page">
+  <div class="cg-ticket-top-badge">
+    <span class="cg-badge">
+      <svg th:replace="~{fragments/icons :: icon('check')}"></svg>
+      <span>You're going to the movies!</span>
+    </span>
+  </div>
+
+  <div class="cg-ticket">
+    <div class="cg-ticket-header">
+      <h1 class="cg-ticket-title" th:text="${booking.showtime.movie.title}">Movie Title</h1>
+      <p class="cg-ticket-cinema" th:text="${booking.showtime.cinema.name}">Cinema Name</p>
+    </div>
+
+    <div class="cg-ticket-info">
+      <div class="cg-ticket-cell">
+        <small>Date</small>
+        <b th:text="${#temporals.format(booking.showtime.startTime,'EEE, dd MMM yyyy')}">Tue, 08 Dec 2026</b>
+      </div>
+      <div class="cg-ticket-cell">
+        <small>Time</small>
+        <b th:text="${#temporals.format(booking.showtime.startTime,'hh:mm a')}">06:30 PM</b>
+      </div>
+      <div class="cg-ticket-cell">
+        <small>Screen</small>
+        <b th:text="${booking.showtime.screen}">Studio 1</b>
+      </div>
+      <div class="cg-ticket-cell">
+        <small>Ticket type</small>
+        <b th:text="${booking.showtime.format}">Regular 2D</b>
+      </div>
+      <div class="cg-ticket-cell">
+        <small>Seats</small>
+        <b th:text="${booking.seats}">B3,B4</b>
+      </div>
+      <div class="cg-ticket-cell">
+        <small>Paid</small>
+        <b class="cg-price-text" th:text="'$' + ${booking.total}">$26.98</b>
+      </div>
+    </div>
+
+    <div class="cg-ticket-tear"></div>
+
+    <div class="cg-ticket-qr-box">
+      <img class="cg-qr-img" th:src="${qr}" width="200" height="200" alt="ticket qr">
+      <div class="cg-ticket-code" th:text="${booking.code}">CG7267558E</div>
+      <p class="cg-ticket-hint">Show this ticket at the cinema entrance.</p>
+    </div>
+  </div>
+
+  <div class="cg-ticket-footer-actions">
+    <a class="cg-btn-gold" th:href="@{/}">Back to home</a>
+    <a class="cg-btn-outline" th:href="@{/my-tickets}">My tickets</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

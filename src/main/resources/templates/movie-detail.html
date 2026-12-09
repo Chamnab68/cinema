@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${movie.title})}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-detail-page">
+  <div class="cg-detail-breadcrumb">
+    <a th:href="@{/}">Home</a><span>/</span><a th:href="@{/movies}">Movies</a><span>/</span>
+    <span th:text="${movie.title}">Movie Title</span>
+  </div>
+
+  <section class="cg-detail-hero"
+           th:style="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)} ? 'background-image:linear-gradient(90deg, rgba(12,12,15,0.28), rgba(12,12,15,0.08)), url(' + ${movie.posterUrl} + ')' : ''">
+    <span class="cg-detail-hero-fallback" th:if="${movie.posterUrl == null or #strings.isEmpty(movie.posterUrl)}"
+          th:text="${movie.title}">Movie Title</span>
+    <a class="cg-detail-trailer" th:if="${movie.trailerUrl != null and !#strings.isEmpty(movie.trailerUrl)}"
+       th:href="${movie.trailerUrl}" target="_blank" rel="noopener">
+      <svg th:replace="~{fragments/icons :: icon('play')}"></svg>
+      <span>Watch Trailer</span>
+    </a>
+  </section>
+
+  <section class="cg-detail-info">
+    <div class="cg-detail-kicker">
+      <span class="cg-badge" th:text="${movie.genre}">Genre</span>
+      <span class="cg-badge cg-badge-upcoming" th:if="${movie.status.name() == 'COMING_SOON'}">Coming Soon</span>
+      <span class="cg-rating-inline" th:if="${movie.status.name() == 'NOW_SHOWING'}">
+        <svg th:replace="~{fragments/icons :: icon('star')}"></svg>
+        <b th:if="${ratingCount > 0}" th:text="${#numbers.formatDecimal(ratingAverage, 1, 1)}">4.8</b>
+        <b th:if="${ratingCount == 0}">No rating</b>
+        <span th:text="'(' + ${ratingCount} + ' votes)'">(0 votes)</span>
+      </span>
+    </div>
+    <h1 class="cg-detail-title" th:text="${movie.title}">Movie Title</h1>
+    <p class="cg-detail-meta">
+      <span th:if="${movie.ageRating != null}" class="cg-badge cg-badge-gray" th:text="${movie.ageRating}">PG-13</span>
+      <span th:if="${movie.durationText != null}" th:text="${movie.durationText}">2h 15m</span>
+      <span th:if="${movie.director != null}">Directed by <b th:text="${movie.director}">Director</b></span>
+    </p>
+
+    <div class="cg-detail-columns">
+      <div>
+        <h3 class="cg-subhead">About this movie</h3>
+        <p class="cg-overview" th:text="${movie.overview}">Movie overview...</p>
+        <h3 class="cg-subhead">Cast</h3>
+        <div class="cg-chips">
+          <span class="cg-chip-static" th:each="c : ${movie.castArray}" th:text="${c}">Actor</span>
+        </div>
+      </div>
+      <div class="cg-detail-booking-note">
+        <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+        <div>
+          <strong>Find a showtime</strong>
+          <p>Choose a session below to continue with your booking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cg-rating-panel" th:if="${movie.status.name() == 'NOW_SHOWING'}">
+    <div>
+      <h2>Rate this movie</h2>
+      <p th:if="${ratingCount == 0}">Be the first to share your rating.</p>
+      <p th:if="${ratingCount > 0}"
+         th:text="${#numbers.formatDecimal(ratingAverage, 1, 1)} + ' out of 5 · ' + ${ratingCount} + ' ratings'">
+        4.5 out of 5 · 10 ratings
+      </p>
+    </div>
+    <form class="cg-rating-form" sec:authorize="isAuthenticated()" th:if="${!hasRated}"
+          th:action="@{/movies/{id}/rating(id=${movie.id})}" method="post">
+      <span class="cg-rating-label">Your rating</span>
+      <div class="cg-rating-options">
+        <label><input type="radio" name="score" value="5" required><span>★★★★★</span></label>
+        <label><input type="radio" name="score" value="4"><span>★★★★☆</span></label>
+        <label><input type="radio" name="score" value="3"><span>★★★☆☆</span></label>
+        <label><input type="radio" name="score" value="2"><span>★★☆☆☆</span></label>
+        <label><input type="radio" name="score" value="1"><span>★☆☆☆☆</span></label>
+      </div>
+      <button class="cg-btn-gold" type="submit">Submit rating</button>
+    </form>
+    <p class="cg-rating-status" sec:authorize="!isAuthenticated()">
+      <a th:href="@{/login}">Sign in</a> to rate this movie.
+    </p>
+    <p class="cg-rating-status" sec:authorize="isAuthenticated()" th:if="${hasRated}">
+      You rated this movie <strong th:text="${userRating} + ' / 5 stars'">5 / 5 stars</strong>.
+    </p>
+  </section>
+
+  <section class="cg-section">
+    <h2 class="cg-section-title" style="margin-bottom:16px;">Schedule</h2>
+
+    <p class="cg-empty" th:if="${#maps.isEmpty(byDate)}">No upcoming showtimes.</p>
+
+    <div class="cg-schedule-card" th:each="e : ${byDate}">
+      <div class="cg-schedule-date" th:text="${#temporals.format(e.key, 'EEEE, dd MMM yyyy')}">Tuesday, 08 Dec 2026</div>
+      <div class="cg-chips" style="margin-top:12px;">
+        <a class="cg-showtime-chip" th:each="s : ${e.value}" th:href="@{/showtimes/{id}/seats(id=${s.id})}">
+          <span th:text="${#temporals.format(s.startTime, 'hh:mm a')}">06:00 PM</span>
+          <span>·</span>
+          <span th:text="${s.cinema.name}">Cinema Hall</span>
+          <span>·</span>
+          <b class="cg-price-text" th:text="'$' + ${s.price}">$5.00</b>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title != null ? title + ' · CinemaGo' : 'CinemaGo'}">CinemaGo</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<nav th:fragment="navbar" class="cg-nav">
+  <div class="cg-container cg-nav-inner">
+    <a class="cg-brand" th:href="@{/}">
+      <span class="cg-brand-bold">Cinema</span><span class="cg-brand-gold">Go</span>
+    </a>
+
+    <div class="cg-nav-links">
+      <a th:href="@{/}">Home</a>
+      <a th:href="@{/movies}">Movies</a>
+      <a th:href="@{/my-tickets}" sec:authorize="isAuthenticated()">Your Tickets</a>
+      <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
+    </div>
+
+    <div class="cg-nav-right">
+      <form class="cg-nav-search" th:action="@{/movies}" method="get">
+        <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
+        <input type="text" name="q" placeholder="Search movie...">
+      </form>
+      <details class="cg-account">
+        <summary class="cg-avatar" title="Account menu" aria-label="Open account menu">
+          <svg th:replace="~{fragments/icons :: icon('user')}"></svg>
+        </summary>
+        <div class="cg-account-menu">
+          <a th:href="@{/login}" sec:authorize="!isAuthenticated()">
+            <svg th:replace="~{fragments/icons :: icon('login')}"></svg>
+            <span>Sign in</span>
+          </a>
+          <a th:href="@{/register}" sec:authorize="!isAuthenticated()">
+            <svg th:replace="~{fragments/icons :: icon('user')}"></svg>
+            <span>Create account</span>
+          </a>
+          <a th:href="@{/my-tickets}" sec:authorize="isAuthenticated()">
+            <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+            <span>Your Tickets</span>
+          </a>
+          <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">
+            <svg th:replace="~{fragments/icons :: icon('dashboard')}"></svg>
+            <span>Admin dashboard</span>
+          </a>
+          <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+            <button type="submit">
+              <svg th:replace="~{fragments/icons :: icon('logout')}"></svg>
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </div>
+</nav>
+
+<div th:fragment="flash" class="cg-container">
+  <div th:if="${success != null}" class="cg-alert cg-ok" th:text="${success}"></div>
+  <div th:if="${error != null}" class="cg-alert cg-err" th:text="${error}"></div>
+  <div th:if="${successMessage != null}" class="cg-alert cg-ok" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage != null}" class="cg-alert cg-err" th:text="${errorMessage}"></div>
+</div>
+
+<div th:fragment="movieCard(m)" class="cg-card">
+  <a class="cg-poster-wrap" th:href="@{/movies/{id}(id=${m.id})}">
+    <div class="cg-poster"
+         th:style="${m.posterUrl != null and !#strings.isEmpty(m.posterUrl)} ? 'background-image:url(' + ${m.posterUrl} + ')' : ''">
+      <span th:if="${m.posterUrl == null or #strings.isEmpty(m.posterUrl)}" th:text="${m.title}">Movie</span>
+    </div>
+    <span class="cg-stars" th:if="${m.status.name() == 'NOW_SHOWING' and ratings[m.id] != null and ratings[m.id].count > 0}">
+      <svg th:replace="~{fragments/icons :: icon('star')}"></svg>
+      <span th:text="${#numbers.formatDecimal(ratings[m.id].average, 1, 1)}">4.8</span>
+    </span>
+    <span class="cg-coming-tag" th:if="${m.status.name() == 'COMING_SOON'}">Coming Soon</span>
+    <span class="cg-runtime" th:if="${m.durationText != null}" th:text="${m.durationText}">2h 06m</span>
+  </a>
+
+  <div class="cg-card-body">
+    <div class="cg-card-top">
+      <div>
+        <h3 class="cg-card-title">
+          <a th:href="@{/movies/{id}(id=${m.id})}" th:text="${m.title}">Movie Title</a>
+        </h3>
+        <div class="cg-card-sub">
+          <span th:if="${m.genre != null}" th:text="${m.genre}">Action</span>
+          <span th:if="${m.ageRating != null}" th:text="' · ' + ${m.ageRating}"> · PG-13</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cg-card-actions">
+      <a th:if="${m.trailerUrl != null and !#strings.isEmpty(m.trailerUrl)}"
+         class="cg-btn-outline-sm"
+         th:href="${m.trailerUrl}"
+         target="_blank">
+        <svg th:replace="~{fragments/icons :: icon('play')}"></svg>
+        <span>Watch Trailer</span>
+      </a>
+      <a class="cg-btn-gold-sm" th:href="@{/movies/{id}(id=${m.id})}">
+        <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+        <span>Book Tickets</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<span th:fragment="statusBadge(status)"
+      class="cg-badge"
+      th:classappend="${#strings.toLowerCase(status.name())}"
+      th:text="${status}"></span>
+
+<footer th:fragment="footer" class="cg-footer">
+  <div class="cg-container">
+    <div class="cg-support-grid">
+      <div class="cg-support-box">
+        <svg th:replace="~{fragments/icons :: icon('user')}"></svg>
+        <span>24/7 CUSTOMER CARE</span>
+      </div>
+      <div class="cg-support-box">
+        <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+        <span>RESEND BOOKING INFORMATION</span>
+      </div>
+      <div class="cg-support-box">
+        <svg th:replace="~{fragments/icons :: icon('globe')}"></svg>
+        <span>SUBSCRIBE TO THE NEWSLETTER</span>
+      </div>
+    </div>
+
+    <div class="cg-footer-brand">
+      <span class="cg-brand-bold">Cinema</span><span class="cg-brand-gold">Go</span>
+    </div>
+
+    <div class="cg-footer-links">
+      <a th:href="@{/}">Home</a>
+      <a th:href="@{/movies}">Movies</a>
+      <a th:href="@{/my-tickets}">Your Tickets</a>
+    </div>
+
+    <div class="cg-footer-bottom">
+      <span>Terms &amp; Conditions · Privacy Policy</span>
+      <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> CinemaGo. All Rights Reserved.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

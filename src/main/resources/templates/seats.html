@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Select seats')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-seats-page">
+  <div class="cg-seats-head">
+    <div>
+      <h1 class="cg-section-title" style="font-size:26px;">Select seats</h1>
+      <p class="cg-seats-sub"
+         th:text="${showtime.cinema.name} + ' · ' + ${showtime.movie.title} + ' · ' + ${#temporals.format(showtime.startTime,'EEE dd MMM, hh:mm a')}">
+        Cinema · Movie · Time
+      </p>
+    </div>
+    <span class="cg-badge" th:text="'$' + ${showtime.price} + ' / seat'">$5.00 / seat</span>
+  </div>
+
+  <div class="cg-cinema-hall">
+    <!-- Curved Screen -->
+    <div class="cg-screen-wrap">
+      <div class="cg-screen-glow"></div>
+      <div class="cg-screen-arc"></div>
+      <div class="cg-screen-label">Screen</div>
+    </div>
+
+    <!-- Seat Rows -->
+    <div class="cg-seat-rows">
+      <div class="cg-seat-row" th:each="row : ${rows}">
+        <span class="cg-row-label" th:text="${row}">A</span>
+
+        <div class="cg-row-seats">
+          <th:block th:each="num : ${cols}"
+                    th:with="seatCode=${row + num}, isTaken=${taken != null and #lists.contains(taken, seatCode)}">
+            <button type="button"
+                    class="cg-seat"
+                    th:classappend="${isTaken} ? ' is-reserved' : ' is-available'"
+                    th:disabled="${isTaken}"
+                    th:attr="data-seat=${seatCode}"
+                    th:title="${seatCode}"
+                    onclick="toggleSeat(this)">
+              <span class="cg-seat-back"></span>
+              <span class="cg-seat-base" th:text="${num}">1</span>
+            </button>
+          </th:block>
+        </div>
+
+        <span class="cg-row-label" th:text="${row}">A</span>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="cg-seat-legend">
+      <div class="cg-legend-item">
+        <span class="cg-legend-dot is-available"></span>
+        <span>Available</span>
+      </div>
+      <div class="cg-legend-item">
+        <span class="cg-legend-dot is-reserved"></span>
+        <span>Already reserved</span>
+      </div>
+      <div class="cg-legend-item">
+        <span class="cg-legend-dot is-selected"></span>
+        <span>Your selection</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Summary Bar -->
+  <form class="cg-checkout-bar"
+        th:action="@{/booking/create}"
+        method="post"
+        th:attr="data-price=${showtime.price}, data-fee=${fee != null ? fee : 1.00}">
+    <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+    <input type="hidden" id="seatsInput" name="seats" value="">
+
+    <div class="cg-checkout-info">
+      <small>Your seats</small>
+      <div id="selectedSeatsText" class="cg-selected-seats">none</div>
+    </div>
+
+    <div class="cg-checkout-right">
+      <div class="cg-checkout-total">
+        <small th:text="'Total (incl. $' + ${#numbers.formatDecimal(fee != null ? fee : 1.00, 1, 2)} + ' fee)'">Total</small>
+        <div id="totalPriceText" class="cg-total-amount">$0.00</div>
+      </div>
+
+      <button id="checkoutBtn" type="submit" class="cg-btn-gold cg-checkout-btn" disabled>
+        <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+        <span>Checkout</span>
+      </button>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+  (function () {
+    const form = document.querySelector('.cg-checkout-bar');
+    const unitPrice = parseFloat(form ? form.getAttribute('data-price') : '0') || 0;
+    const fee = parseFloat(form ? form.getAttribute('data-fee') : '1') || 0;
+    const selected = [];
+
+    window.toggleSeat = function (btn) {
+      if (btn.disabled || btn.classList.contains('is-reserved')) return;
+      const code = btn.getAttribute('data-seat');
+      const idx = selected.indexOf(code);
+
+      if (idx >= 0) {
+        selected.splice(idx, 1);
+        btn.classList.remove('is-selected');
+        btn.classList.add('is-available');
+      } else {
+        selected.push(code);
+        btn.classList.remove('is-available');
+        btn.classList.add('is-selected');
+      }
+      renderSummary();
+    };
+
+    function renderSummary() {
+      const seatsText = document.getElementById('selectedSeatsText');
+      const totalText = document.getElementById('totalPriceText');
+      const seatsInput = document.getElementById('seatsInput');
+      const checkoutBtn = document.getElementById('checkoutBtn');
+
+      if (selected.length === 0) {
+        seatsText.textContent = 'none';
+        seatsText.classList.remove('has-seats');
+        totalText.textContent = '$0.00';
+        seatsInput.value = '';
+        checkoutBtn.disabled = true;
+      } else {
+        seatsText.textContent = selected.join(', ');
+        seatsText.classList.add('has-seats');
+        const total = selected.length * unitPrice + fee;
+        totalText.textContent = '$' + total.toFixed(2);
+        seatsInput.value = selected.join(',');
+        checkoutBtn.disabled = false;
+      }
+    }
+  })();
+</script>
+
+</body>
+</html>

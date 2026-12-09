@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment')}"></head>
+<body class="cg-dark-body">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-payment-page">
+  <h1 class="cg-section-title" style="font-size:26px;margin-bottom:20px;">Payment</h1>
+
+  <div class="cg-payment-layout">
+    <!-- Left: Booking Summary -->
+    <section class="cg-payment-card">
+      <h2 class="cg-payment-movie" th:text="${booking.showtime.movie.title}">Movie Title</h2>
+      <p class="cg-payment-sub"
+         th:text="${booking.showtime.cinema.name} + ' · ' + ${booking.showtime.format}">
+        Cinema · Format
+      </p>
+      <p class="cg-payment-time"
+         th:text="${#temporals.format(booking.showtime.startTime,'EEE dd MMM yyyy, hh:mm a')}">
+        Tue 08 Dec 2026, 08:00 PM
+      </p>
+
+      <div class="cg-payment-divider"></div>
+
+      <div class="cg-payment-line">
+        <span>Tickets</span>
+        <b th:text="${booking.seatCount != null ? booking.seatCount + ' tickets · Seats ' + booking.seats : 'Seats ' + booking.seats}">1 tickets · Seats C7</b>
+      </div>
+      <div class="cg-payment-line">
+        <span>Booking fee</span>
+        <b th:text="'$' + ${#numbers.formatDecimal(fee != null ? fee : 1.00, 1, 2)}">$1.00</b>
+      </div>
+
+      <div class="cg-payment-divider"></div>
+
+      <div class="cg-payment-total-row">
+        <span>Total price</span>
+        <span class="cg-payment-total-val" th:text="'$' + ${#numbers.formatDecimal(booking.total, 1, 2)}">$13.99</span>
+      </div>
+    </section>
+
+    <!-- Right: Payment Method Form -->
+    <section class="cg-payment-card">
+      <h2 class="cg-payment-section-title">Payment method</h2>
+
+      <form th:action="@{/booking/{id}/pay(id=${booking.id})}" method="post" class="cg-payment-form">
+        <label class="cg-method-option">
+          <input type="radio" name="method" value="ABA" checked>
+          <div class="cg-method-body">
+            <div class="cg-method-top">
+              <span class="cg-method-badge is-aba">ABA</span>
+              <span class="cg-method-name">ABA Pay</span>
+            </div>
+            <small>Scan with ABA Mobile</small>
+          </div>
+        </label>
+
+        <label class="cg-method-option">
+          <input type="radio" name="method" value="ACLEDA">
+          <div class="cg-method-body">
+            <div class="cg-method-top">
+              <span class="cg-method-badge is-acleda">ACLEDA</span>
+              <span class="cg-method-name">ACLEDA Unity</span>
+            </div>
+            <small>Scan with ACLEDA Mobile</small>
+          </div>
+        </label>
+
+        <label class="cg-method-option">
+          <input type="radio" name="method" value="CARD">
+          <div class="cg-method-body">
+            <div class="cg-method-top">
+              <span class="cg-method-badge is-card">CARD</span>
+              <span class="cg-method-name">Credit card</span>
+            </div>
+            <small>Mastercard •••• 4567 (demo)</small>
+          </div>
+        </label>
+
+        <div class="cg-payment-actions">
+          <button type="submit" class="cg-btn-gold cg-pay-submit">
+            <span>Pay now</span>
+          </button>
+        </div>
+      </form>
+
+      <form th:action="@{/booking/{id}/cancel(id=${booking.id})}" method="post" class="cg-cancel-form">
+        <button type="submit" class="cg-btn-cancel">Cancel booking</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

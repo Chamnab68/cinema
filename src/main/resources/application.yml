@@ -1,0 +1,19 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: cinemago
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cinemago}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:123456}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB

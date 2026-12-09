@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Movies')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('movies')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader('Movies', '/admin/movies/new')}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card"><table>
+      <tr><th>Title</th><th>Genre</th><th>Audience rating</th><th>Status</th><th></th></tr>
+      <tr th:each="m : ${movies}">
+        <td th:text="${m.title}"></td><td th:text="${m.genre}"></td>
+        <td th:text="${ratings[m.id] == null or ratings[m.id].count == 0 ? 'No ratings' : #numbers.formatDecimal(ratings[m.id].average, 1, 1) + ' (' + ratings[m.id].count + ')'}"></td>
+        <td th:text="${m.status}"></td>
+        <td>
+          <div class="admin-actions">
+          <a class="btn light small" th:href="@{/admin/movies/{id}/edit(id=${m.id})}"><svg th:replace="~{fragments/icons :: icon('edit')}"></svg>Edit</a>
+          <form th:action="@{/admin/movies/{id}/delete(id=${m.id})}" method="post" onsubmit="return confirm('Delete this movie?')">
+            <button class="btn danger small"><svg th:replace="~{fragments/icons :: icon('trash')}"></svg>Delete</button></form>
+          </div>
+        </td>
+      </tr>
+    </table></div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Showtimes')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('showtimes')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader('Showtimes', null)}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form class="card admin-showtime-filter" th:action="@{/admin/showtimes}" method="get">
+      <label for="showtimeMovieFilter">Filter by movie</label>
+      <select id="showtimeMovieFilter" name="movieId">
+        <option value="">All movies</option>
+        <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"
+                th:selected="${selectedMovieId != null and selectedMovieId == m.id}"></option>
+      </select>
+      <button class="btn" type="submit">Show schedules</button>
+      <a class="btn light" th:if="${selectedMovieId != null}"
+         th:href="@{/admin/showtimes/new(movieId=${selectedMovieId})}">Add showtime</a>
+      <a class="btn light" th:if="${selectedMovieId == null}" th:href="@{/admin/showtimes/new}">Add showtime</a>
+    </form>
+    <div class="card"><table>
+      <tr><th>Movie</th><th>Cinema</th><th>Start</th><th>Screen</th><th>Price</th><th></th></tr>
+      <tr th:each="s : ${showtimes}">
+        <td th:text="${s.movie.title}"></td><td th:text="${s.cinema.name}"></td>
+        <td th:text="${#temporals.format(s.startTime,'dd MMM yyyy HH:mm')}"></td>
+        <td th:text="${s.screen}"></td><td th:text="'$' + ${s.price}"></td>
+        <td>
+          <div class="admin-actions">
+          <a class="btn light small" th:href="@{/admin/showtimes/{id}/edit(id=${s.id})}"><svg th:replace="~{fragments/icons :: icon('edit')}"></svg>Edit</a>
+          <form th:action="@{/admin/showtimes/{id}/delete(id=${s.id})}" method="post" onsubmit="return confirm('Delete this showtime?')">
+            <button class="btn danger small"><svg th:replace="~{fragments/icons :: icon('trash')}"></svg>Delete</button></form>
+          </div>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(showtimes)}"><td colspan="6" class="admin-empty">No showtimes found for this movie.</td></tr>
+    </table></div>
+  </main>
+</div>
+</body>
+</html>

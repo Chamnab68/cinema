@@ -1,0 +1,25 @@
+# PostgreSQL version (default):  docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cinemago
+      POSTGRES_USER: cinemago
+      POSTGRES_PASSWORD: cinemago
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinemago"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cinemago
+      DB_USER: cinemago
+      DB_PASSWORD: cinemago
+    ports: ["8080:8080"]
+volumes:
+  pgdata:

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Users')}"></head>
+<body>
+<div class="admin-wrap">
+  <aside th:replace="~{admin/fragments :: sidebar('users')}"></aside>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments :: pageHeader('Users', null)}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card"><table>
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.fullName}"></td><td th:text="${u.email}"></td>
+        <td>
+          <form class="admin-inline-form" th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post">
+            <select name="role" style="padding:4px 10px">
+              <option value="USER" th:selected="${u.role=='USER'}">USER</option>
+              <option value="ADMIN" th:selected="${u.role=='ADMIN'}">ADMIN</option>
+            </select><button class="btn light small">Set</button>
+          </form>
+        </td>
+        <td><span class="badge" th:classappend="${!u.enabled} ? 'red'" th:text="${u.enabled ? 'Active' : 'Disabled'}"></span></td>
+        <td><form class="admin-inline-form" th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post">
+          <button class="btn small" th:classappend="${u.enabled} ? 'danger'" th:text="${u.enabled ? 'Disable' : 'Enable'}"></button></form></td>
+      </tr>
+    </table></div>
+  </main>
+</div>
+</body>
+</html>
