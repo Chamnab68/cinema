@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
 
 @Service
 public class BookingService {
-    public static final BigDecimal BOOKING_FEE = new BigDecimal("1.00");
     public static final List<String> ROWS = List.of("A", "B", "C", "D", "E", "F", "G", "H");
     public static final int COLS = 10;
     private static final Pattern SEAT = Pattern.compile("^[A-H](10|[1-9])$");
@@ -51,7 +50,7 @@ public class BookingService {
         b.setUser(user);
         b.setShowtime(st);
         b.setSeats(String.join(",", seats));
-        b.setTotal(st.getPrice().multiply(BigDecimal.valueOf(seats.size())).add(BOOKING_FEE));
+        b.setTotal(st.getPrice().multiply(BigDecimal.valueOf(seats.size())));
         b.setCode("CG" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase());
         return bookings.save(b);
     }

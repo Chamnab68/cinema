@@ -28,10 +28,6 @@
         <span>Tickets</span>
         <b th:text="${booking.seatCount != null ? booking.seatCount + ' tickets · Seats ' + booking.seats : 'Seats ' + booking.seats}">1 tickets · Seats C7</b>
       </div>
-      <div class="cg-payment-line">
-        <span>Booking fee</span>
-        <b th:text="'$' + ${#numbers.formatDecimal(fee != null ? fee : 1.00, 1, 2)}">$1.00</b>
-      </div>
 
       <div class="cg-payment-divider"></div>
 

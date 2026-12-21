@@ -99,7 +99,7 @@ public class PublicController {
         User u = new User();
         u.setFullName(fullName); u.setEmail(email); u.setPassword(encoder.encode(password)); u.setRole("USER");
         users.save(u);
-        ra.addFlashAttribute("msg", "Account created. Please sign in.");
+        ra.addFlashAttribute("success", "Account created. Please sign in.");
         return "redirect:/login";
     }
 }

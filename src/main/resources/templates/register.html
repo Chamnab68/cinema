@@ -1,18 +1,78 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Create account')}"></head>
-<body>
+<body class="cg-dark-body">
+
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container"><div class="card auth">
-  <h1 style="text-align:center">Create account</h1>
-  <div th:replace="~{fragments/layout :: flash}"></div>
-  <form th:action="@{/register}" method="post">
-    <label>Full name</label><input type="text" name="fullName" required>
-    <label>Email</label><input type="email" name="email" required>
-    <label>Password</label><input type="password" name="password" minlength="6" required>
-    <br><br><button type="submit" class="btn block">Create account</button>
-  </form>
-  <p style="text-align:center">Already have an account? <a th:href="@{/login}"><b>Sign in</b></a></p>
-</div></div>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="cg-container cg-auth-page cg-register-page">
+  <section class="cg-register-card">
+    <div class="cg-register-showcase">
+      <div class="cg-register-showcase-top">
+        <span class="cg-register-mark">CG</span>
+        <span>CINEMAGO MEMBERSHIP</span>
+      </div>
+      <div class="cg-register-art" aria-hidden="true">
+        <span class="cg-register-orbit cg-register-orbit-one"></span>
+        <span class="cg-register-orbit cg-register-orbit-two"></span>
+        <span class="cg-register-ticket">
+          <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+        </span>
+        <span class="cg-register-spark cg-register-spark-one">✦</span>
+        <span class="cg-register-spark cg-register-spark-two">✦</span>
+      </div>
+      <div class="cg-register-showcase-copy">
+        <span class="cg-register-eyebrow">YOUR NEXT MOVIE NIGHT</span>
+        <h2>Big stories.<br><span>Better seats.</span></h2>
+        <p>Join CinemaGo and make every trip to the cinema one to look forward to.</p>
+      </div>
+      <div class="cg-register-showcase-foot">
+        <span></span>
+        <span>DISCOVER · BOOK · ENJOY</span>
+      </div>
+    </div>
+
+    <div class="cg-register-form-panel">
+      <div class="cg-register-heading">
+        <span class="cg-register-eyebrow">GET STARTED FOR FREE</span>
+        <h1 class="cg-auth-title">Create your account</h1>
+        <p class="cg-auth-sub">A great movie night is just a few details away.</p>
+      </div>
+
+      <form class="cg-auth-form" th:action="@{/register}" method="post">
+        <div class="cg-form-group">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" name="fullName" placeholder="How should we call you?"
+                 autocomplete="name" required autofocus>
+        </div>
+
+        <div class="cg-form-group">
+          <label for="registerEmail">Email address</label>
+          <input id="registerEmail" type="email" name="email" placeholder="you@example.com"
+                 autocomplete="email" required>
+        </div>
+
+        <div class="cg-form-group">
+          <label for="registerPassword">Password</label>
+          <input id="registerPassword" type="password" name="password" placeholder="At least 6 characters"
+                 minlength="6" autocomplete="new-password" required>
+          <small class="cg-register-hint">Use at least 6 characters to keep your account secure.</small>
+        </div>
+
+        <button type="submit" class="cg-btn-gold cg-btn-full">
+          <span>Create account</span>
+          <svg th:replace="~{fragments/icons :: icon('ticket')}"></svg>
+        </button>
+      </form>
+
+      <p class="cg-auth-footer-text">
+        Already have an account? <a th:href="@{/login}"><b>Sign in</b></a>
+      </p>
+      <p class="cg-register-terms">By creating an account, you’re ready for your next great movie.</p>
+    </div>
+  </section>
+</main>
+
 </body>
 </html>

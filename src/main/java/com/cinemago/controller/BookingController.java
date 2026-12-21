@@ -38,7 +38,6 @@ public class BookingController {
         model.addAttribute("rows", BookingService.ROWS);
         model.addAttribute("cols", java.util.stream.IntStream.rangeClosed(1, BookingService.COLS).boxed().toList());
         model.addAttribute("taken", service.takenSeats(id));
-        model.addAttribute("fee", BookingService.BOOKING_FEE);
         return "seats";
     }
 
@@ -57,7 +56,6 @@ public class BookingController {
     @GetMapping("/booking/{id}/payment")
     public String payment(@PathVariable Long id, Principal p, Model model) {
         model.addAttribute("booking", owned(id, p));
-        model.addAttribute("fee", BookingService.BOOKING_FEE);
         return "payment";
     }
 

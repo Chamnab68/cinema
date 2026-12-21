@@ -24,7 +24,7 @@
 
     <div class="cg-scan-amount-box">
       <small>Amount to pay</small>
-      <div class="cg-scan-usd" th:text="'$' + ${#numbers.formatDecimal(booking.total, 1, 2)}">$13.99</div>
+      <div class="cg-scan-usd" th:text="'$' + ${#numbers.formatDecimal(booking.total, 1, 2)}">12.99</div>
       <div class="cg-scan-khr" th:if="${khr != null}" th:text="'≈ ' + ${#numbers.formatInteger(khr, 1, 'COMMA')} + ' KHR'">≈ 55,960 KHR</div>
     </div>
 
